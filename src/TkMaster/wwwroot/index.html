@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TK Master — Three Kingdoms Mod Workbench</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101822'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23f2c14e' font-family='serif'%3E%E4%B8%89%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">三</div>
+      <div>
+        <div class="brand-name">TK Master</div>
+        <div class="brand-sub">Three Kingdoms mod workbench</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <button class="nav-item active" data-tab="dashboard">
+        <svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-tab="mods">
+        <svg viewBox="0 0 24 24"><path d="M10.5 3.5a2 2 0 0 1 3 0l.6.6a1 1 0 0 0 1 .24l.8-.26a2 2 0 0 1 2.5 1.9v.9a1 1 0 0 0 .5.86l.75.43a2 2 0 0 1 0 3.46l-.75.43a1 1 0 0 0-.5.86v.9a2 2 0 0 1-2.5 1.9l-.8-.26a1 1 0 0 0-1 .24l-.6.6a2 2 0 0 1-3 0l-.6-.6a1 1 0 0 0-1-.24l-.8.26a2 2 0 0 1-2.5-1.9v-.9a1 1 0 0 0-.5-.86l-.75-.43a2 2 0 0 1 0-3.46l.75-.43a1 1 0 0 0 .5-.86v-.9a2 2 0 0 1 2.5-1.9l.8.26a1 1 0 0 0 1-.24zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+        <span>Mods &amp; Load Order</span>
+      </button>
+      <button class="nav-item" data-tab="doctor">
+        <svg viewBox="0 0 24 24"><path d="M9 3h6v2H9zM8 7h8a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4zm3 3v3H8v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
+        <span>Mod Doctor</span>
+      </button>
+      <button class="nav-item" data-tab="loc">
+        <svg viewBox="0 0 24 24"><path d="M4 5h9v2H4zM4 9h6v2H4zM4 13h8v2H4zM4 17h5v2H4zM15.5 4l5 5-7.5 7.5H10V13zM11 17.5l7-7 .9.9-7 7H11z"/></svg>
+        <span>Translation Fixer</span>
+      </button>
+      <button class="nav-item" data-tab="extract">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zm0 2.3L6.6 8.3 12 11.3l5.4-3zm-6 4.5v5.4l5 2.8v-5.4zm7 8.2l5-2.8v-5.4l-5 2.8z"/></svg>
+        <span>Extract &amp; Inspect</span>
+      </button>
+      <button class="nav-item" data-tab="help">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 15.5a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zM12 5.5c2.4 0 4.2 1.6 4.2 3.7 0 1.5-.8 2.5-2.1 3.2-.9.5-1.2.9-1.2 1.8v.5h-2.1v-.7c0-1.6.7-2.5 2-3.3.8-.5 1.2-.9 1.2-1.6 0-.9-.8-1.5-2-1.5s-2.1.7-2.3 1.9H7.6c.2-2.3 2-3.9 4.4-3.9z"/></svg>
+        <span>Settings &amp; Help</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div id="sidebar-rpfm" class="pill pill-muted">RPFM: checking…</div>
+      <div class="ver">v0.1.0 · runs on 127.0.0.1</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="page-title">Dashboard</h1>
+        <p id="page-sub" class="muted">Your Three Kingdoms mod workspace at a glance.</p>
+      </div>
+      <div class="topbar-actions">
+        <span id="rpfm-pill" class="pill pill-muted">RPFM: checking…</span>
+        <button class="btn btn-ghost" id="btn-reconnect" title="Reconnect the RPFM session">Reconnect RPFM</button>
+      </div>
+    </header>
+
+    <!-- ============================== DASHBOARD ============================== -->
+    <section id="tab-dashboard" class="tab active">
+      <div id="dash-content">
+        <div class="empty"><span class="spinner"></span> Loading workspace…</div>
+      </div>
+    </section>
+
+    <!-- ============================== MODS ============================== -->
+    <section id="tab-mods" class="tab">
+      <div class="two-col mods-layout">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Load order</h2>
+              <p class="muted mono" id="mods-script-path">user.script.txt</p>
+            </div>
+            <span id="mods-dirty-pill" class="pill pill-muted">Loading…</span>
+          </div>
+          <p class="hint">First entry has the <strong>highest priority</strong> — it overrides every entry below it. Each save backs up the previous <code>user.script.txt</code>.</p>
+          <div id="order-list" class="order-list"></div>
+          <div class="add-row">
+            <select id="mod-add-select" class="input"></select>
+            <button class="btn" id="btn-add-top" type="button">Add to top</button>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-primary" id="btn-save-order" type="button" disabled>Save load order</button>
+            <button class="btn btn-ghost" id="btn-reset-order" type="button" disabled>Reset</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Packs on this PC</h2>
+            <input id="mods-filter" class="input input-sm" placeholder="Filter by name…" autocomplete="off">
+          </div>
+          <h3 class="sub-head">Workshop mods <span id="mods-ws-count" class="badge">0</span></h3>
+          <div class="table-wrap table-wrap-sm"><table class="table" id="table-workshop"></table></div>
+          <h3 class="sub-head">Local packs in the data folder <span id="mods-local-count" class="badge">0</span></h3>
+          <div class="table-wrap table-wrap-sm"><table class="table" id="table-local"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== DOCTOR ============================== -->
+    <section id="tab-doctor" class="tab">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Choose packs to check</h2>
+            <p class="muted">RPFM diagnostics with the 3K vanilla data as reference: broken references, missing locs, outdated tables, ITM leftovers and more.</p>
+          </div>
+          <div class="row-actions tight" id="doctor-presets">
+            <button class="btn btn-sm" data-preset="active" type="button">Active load order</button>
+            <button class="btn btn-sm" data-preset="local" type="button">All local</button>
+            <button class="btn btn-sm" data-preset="workshop" type="button">All workshop</button>
+            <button class="btn btn-sm btn-ghost" data-preset="none" type="button">Clear</button>
+          </div>
+        </div>
+        <div id="doctor-packs" class="check-list"></div>
+        <div class="row-actions" style="margin-top:14px">
+          <button class="btn btn-primary" id="btn-doctor-run" type="button">Run diagnostics</button>
+          <span class="muted" id="doctor-selected-count"></span>
+        </div>
+      </div>
+
+      <div class="card" id="doctor-results-card" hidden>
+        <div class="card-head">
+          <h2>Diagnostics report</h2>
+          <span id="doctor-meta" class="muted"></span>
+        </div>
+        <div id="doctor-summary" class="summary-chips"></div>
+        <div id="doctor-filters" class="filter-row"></div>
+        <div class="table-wrap"><table class="table" id="doctor-table"></table></div>
+        <p class="muted" id="doctor-foot"></p>
+      </div>
+    </section>
+
+    <!-- ============================== TRANSLATION FIXER ============================== -->
+    <section id="tab-loc" class="tab">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Find a translation line</h2>
+            <p class="muted">Searches <code>.loc</code> tables in vanilla and mod packs. Fixes are written to a small patch pack — the original mod is never touched.</p>
+          </div>
+        </div>
+        <form id="loc-form" class="search-row">
+          <input id="loc-q" class="input grow" placeholder="Key or text — e.g. abilities_on_screen_description_assist_army, or 'chiến trường'" autocomplete="off">
+          <select id="loc-mode" class="input" title="Search mode">
+            <option value="any">Key or text</option>
+            <option value="key">Key only</option>
+            <option value="text">Text only</option>
+          </select>
+          <select id="loc-scope" class="input" title="Search scope">
+            <option value="all">All sources</option>
+            <option value="vanilla">Vanilla only</option>
+            <option value="active">Active load order</option>
+          </select>
+          <button class="btn btn-primary" id="btn-loc-search" type="submit">Search</button>
+        </form>
+        <p class="muted" id="loc-meta"></p>
+        <div id="loc-notes" class="notes"></div>
+        <div id="loc-fix-banner" class="banner banner-ok" hidden></div>
+        <div class="table-wrap" id="loc-table-wrap" hidden><table class="table" id="loc-table"></table></div>
+        <div id="loc-empty" class="empty" hidden></div>
+      </div>
+    </section>
+
+    <!-- ============================== EXTRACT ============================== -->
+    <section id="tab-extract" class="tab">
+      <div class="two-col">
+        <div class="card">
+          <h2>1 · Choose files</h2>
+          <p class="muted">Browse vanilla game files or any mod pack, then export them to disk as original files or TSV tables.</p>
+          <label class="field">Source
+            <select id="ex-source" class="input"></select>
+          </label>
+          <label class="field">Path prefix
+            <input id="ex-prefix" class="input" placeholder="e.g. db/units_tables, text/, script/" autocomplete="off">
+          </label>
+          <button class="btn" id="btn-ex-list" type="button">List matching files</button>
+          <p class="muted" id="ex-list-meta"></p>
+          <pre id="ex-list" class="file-list" hidden></pre>
+        </div>
+        <div class="card">
+          <h2>2 · Extract to disk</h2>
+          <p class="muted">Extraction writes the files listed on the left, keeping their folder structure under the destination.</p>
+          <label class="field">Destination folder
+            <input id="ex-dest" class="input" autocomplete="off">
+          </label>
+          <label class="check"><input type="checkbox" id="ex-tsv" checked> Extract DB / Loc tables as TSV</label>
+          <button class="btn btn-primary" id="btn-ex-run" type="button" disabled>Extract listed files</button>
+          <p class="muted" id="ex-run-meta"></p>
+          <pre id="ex-result" class="file-list" hidden></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== HELP ============================== -->
+    <section id="tab-help" class="tab">
+      <div class="two-col">
+        <div class="card">
+          <h2>Where TK Master keeps things</h2>
+          <p class="muted">Every path is under your home folder — the Flatpak RPFM sandbox cannot see <code>/tmp</code>.</p>
+          <div id="help-paths" class="kv-table"></div>
+        </div>
+        <div class="card">
+          <h2>Maintenance</h2>
+          <p class="muted">The 3K dependency cache lets RPFM decode tables and run diagnostics. Regenerate it after a game patch.</p>
+          <div class="row-actions tight">
+            <button class="btn" id="btn-cache-help" type="button">Regenerate 3K dependency cache</button>
+            <button class="btn btn-ghost" id="btn-reconnect-help" type="button">Reconnect RPFM</button>
+          </div>
+          <p class="muted" id="help-maint-meta"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>How it works</h2>
+        <details open>
+          <summary>The Feral Linux port: where mods live</summary>
+          <ul class="doc-list">
+            <li>Game packs live in <code>&lt;game&gt;/share/data/data/</code>. The root <code>data/data_dlc07.pack</code> is a genuine Feral vanilla file — leave it alone.</li>
+            <li><strong>Workshop mods</strong> are symlinked by the Feral port into <code>~/.local/share/feral-interactive/Three Kingdoms/VFS/Local/mods/</code>. TK Master only lists them — it never edits the symlink or the Workshop content.</li>
+            <li><strong>Local mods</strong> are <code>.pack</code> files placed in <code>share/data/data/</code> (need execute permission: <code>chmod +x</code>) and listed in <code>VFS/User/AppData/Roaming/The Creative Assembly/ThreeKingdoms/scripts/user.script.txt</code>.</li>
+            <li>Order rule: <code>mod "first.pack";</code> has the <strong>highest priority</strong> and overrides entries below it. The patch packs TK Master makes are always inserted <em>first</em>.</li>
+            <li><code>user.script.txt</code> cannot reorder <em>movie</em>-type packs; only <em>mod</em>-type packs are ordered this way.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>How a translation fix is built (patch packs)</summary>
+          <ul class="doc-list">
+            <li>RPFM opens the source (vanilla or a mod), copies the chosen <code>.loc</code> file into a new <strong>Mod</strong>-type pack, changes only the row with the exact key you picked, and saves it to <code>~/.local/share/tk-master/patches/</code>.</li>
+            <li>If you enable <em>Install</em>, the patch is copied to <code>share/data/data/</code>, the original <code>user.script.txt</code> is backed up, and the patch is put first in the load order.</li>
+            <li>Reusing the same patch file name accumulates fixes: the tool edits the existing patch pack instead of replacing it.</li>
+            <li>Because the patch carries the whole <code>.loc</code> file it was copied from, it overrides that file for every mod below it in the load order — keep the patch at the top.</li>
+            <li>Loc entries are merged by key across packs; if a key still shows the old text in game, check that the patch is first in <code>user.script.txt</code> and restart the game.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Mod Doctor &amp; RPFM requirements</summary>
+          <ul class="doc-list">
+            <li>TK Master drives <code>rpfm_server</code> (the Flatpak build has no CPU-specific GFNI instructions, unlike the 5.3.4 tarball, so it runs on the i9-9900KF).</li>
+            <li>No Assembly Kit on Linux: Lua scripts get syntax checks only, and AK-only tables show <code>NoPak</code> references. That is expected.</li>
+            <li>Diagnostics check references against the 3K dependency cache. First run generates it (a few seconds).</li>
+          </ul>
+        </details>
+        <details>
+          <summary>What TK Master does not do (use the right engine)</summary>
+          <ul class="doc-list">
+            <li>Campaign map editing: use <strong>CAIME / Campaign Map Toolkit</strong> (Windows, CLI + MCP) together with RPFM's DB tables.</li>
+            <li>Models, animations, rigs: <strong>Blender 4.2+</strong> with the <code>rmv2_anim_blender_import_export</code> add-on (native Linux); RPFM can export RigidModels to glTF for preview.</li>
+            <li>Startpos / save ESF edits: RPFM's ESF tree editor. Battle maps: Terry (Assembly Kit, Windows only).</li>
+            <li>Script extender / DLL injection tools are Windows-only and do not apply to the Feral native binary.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
