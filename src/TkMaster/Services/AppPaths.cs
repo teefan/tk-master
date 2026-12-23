@@ -50,6 +50,8 @@ public sealed class AppConfig
     public string RpfmHttpBase { get; set; } = "http://127.0.0.1:45127";
     public string RpfmWsUrl { get; set; } = "ws://127.0.0.1:45127/ws";
     public string DefaultPatchName { get; set; } = "zz_translation_patch.pack";
+    /// <summary>URL of the companion TK Map viewer (served by its own Vite dev/preview server).</summary>
+    public string TkMapUrl { get; set; } = "http://127.0.0.1:5173/";
 }
 
 public sealed class ConfigStore

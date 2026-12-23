@@ -20,6 +20,11 @@ public static class JsonDefaults
     };
 }
 
+public sealed class MapUrlRequest
+{
+    public string? Url { get; set; }
+}
+
 // ---------- RPFM DTOs (snake_case on the wire) ----------
 
 public sealed class PackSummaryDto

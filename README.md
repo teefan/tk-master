@@ -12,6 +12,7 @@ TK Master wraps the things modders actually do into one local web app — no ter
 - **Mod Doctor** — run RPFM diagnostics against your 3K vanilla dependency cache and triage 777 findings at a glance instead of scrolling a raw tree.
 - **Translation Fixer** — search `.loc` keys or text across vanilla + all mods in a few hundred milliseconds, then fix a wrong line into a **patch pack** without ever touching the original mod.
 - **Extract & Inspect** — browse vanilla game files or any mod pack and export files or TSV tables to disk.
+- **Map** — opens the companion [TK Map](https://github.com/teefan/tk-map) 3D campaign map viewer (hex board, real campaign terrain, illustrated map) right inside TK Master, or in a new tab, with live status of the viewer server and the map bundle on disk.
 - **Dashboard** — one glance at the Feral port layout, RPFM connection, dependency cache and load order.
 
 ![Dashboard](docs/screenshots/dashboard.png)
@@ -56,6 +57,13 @@ TK Master wraps the things modders actually do into one local web app — no ter
 - Extract them to a folder under your home or `/run/media` — DB/Loc tables can be written as **TSV** for spreadsheets.
 
 ![Extract & Inspect](docs/screenshots/extract.png)
+
+### Map — TK Map integration
+- Embeds [TK Map](https://github.com/teefan/tk-map) (a separate Vite + three.js app, `teefan/tk-map`) in a tab and links out to it in a new browser tab.
+- Shows live checks on the viewer server (reachable? HTTP status), the `tk-map` repo on disk, and the map bundle in `~/.local/share/tk-master/maps/3k_dlc07_main_map` (title, build date, size, whether the 3D terrain and illustrated raster are included).
+- Configurable viewer URL (`tkMapUrl`, default `http://127.0.0.1:5173/`); start the viewer with `cd ~/Projects/JavaScript/tk-map && npm run dev` (one-click copy in the tab). When the server is offline the tab shows the command and bundle status instead of a broken frame.
+
+![Map — TK Map](docs/screenshots/map.png)
 
 ---
 
@@ -167,6 +175,8 @@ docs/screenshots/            UI captures used in this README
 | POST | `/api/loc/fix` | `{ source, locPath, key, newText, patchName, install }` → patch pack |
 | POST | `/api/extract/list` | `{ source, prefix, limit }` → matching files |
 | POST | `/api/extract/run` | `{ source, paths, destination, asTsv }` → extracted files |
+| GET | `/api/map/status` | TK Map server reachability + map bundle info on disk |
+| POST | `/api/map/url` | `{ url }` → validate + save the viewer URL, returns fresh map status |
 
 ---
 
@@ -181,7 +191,8 @@ Config file: `~/.config/tk-master/config.json` (created on first run)
   "rpfmArgs": ["run", "--command=rpfm_server", "io.github.frodo45127.rpfm"],
   "rpfmHttpBase": "http://127.0.0.1:45127",
   "rpfmWsUrl": "ws://127.0.0.1:45127/ws",
-  "defaultPatchName": "zz_translation_patch.pack"
+  "defaultPatchName": "zz_translation_patch.pack",
+  "tkMapUrl": "http://127.0.0.1:5173/"       // companion TK Map viewer URL
 }
 ```
 
@@ -190,6 +201,7 @@ Config file: `~/.config/tk-master/config.json` (created on first run)
 | `~/.local/share/tk-master/patches/` | Patch packs built by Translation Fixer |
 | `~/.local/share/tk-master/backups/` | Backups of `user.script.txt` before each save |
 | `~/.local/share/tk-master/exports/` | Default extraction destination |
+| `~/.local/share/tk-master/maps/` | Map bundles read by TK Map (shown in the Map tab) |
 | `~/.local/share/tk-master/tk-master.log` | App log |
 | `~/.local/share/tk-master/rpfm_server.log` | Output of the `rpfm_server` process TK Master started |
 
@@ -212,6 +224,7 @@ Manjaro Linux · i9-9900KF · 32 GB RAM · RTX 2080 Ti · RPFM 5.3.4 Flatpak · 
 - Diagnostics on a 162 MB overhaul pack: 777 findings in 0.57 s.
 - Translation fix on a 112 109-row loc file: patch pack saved in ~0.3 s; re-open shows the edited row; two successive fixes accumulate in the same patch.
 - UI driven end-to-end with headless Chrome (all tabs, load-order add/save/remove, Doctor run, Translation Fixer modal → save, Extract listing) with zero console errors.
+- Map tab (v0.1.1): TK Map embedded live inside the iframe (hex → Terrain 3D switch works inside the frame); `/api/map/status` reports the server online, the bundle (89.6 MB, 3D terrain: 319 meshes · 6,060,175 tris, illustrated raster) and repo detection; offline URL state and URL restore verified via UI.
 
 ## Limitations & roadmap
 

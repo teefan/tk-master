@@ -22,6 +22,8 @@ const state = {
   locMatches: [],
   extractSourcesLoaded: false,
   extractList: null,
+  map: null,
+  mapFrameUrl: null,
 };
 
 const TABS = {
@@ -30,6 +32,7 @@ const TABS = {
   doctor: { title: 'Mod Doctor', sub: 'Run RPFM diagnostics across your mods and triage what is broken.' },
   loc: { title: 'Translation Fixer', sub: 'Find a wrong line in any .loc table and patch it without touching the original mod.' },
   extract: { title: 'Extract & Inspect', sub: 'Browse packs and export files or tables as TSV.' },
+  map: { title: 'Map — TK Map', sub: 'Open TK Map, the data-driven 3D campaign map viewer.' },
   help: { title: 'Settings & Help', sub: 'Paths, maintenance and how TK Master works.' },
 };
 
@@ -101,7 +104,7 @@ function showTab(name) {
   $$('.tab').forEach((s) => s.classList.toggle('active', s.id === `tab-${name}`));
   $('#page-title').textContent = TABS[name].title;
   $('#page-sub').textContent = TABS[name].sub;
-  const loaders = { dashboard: loadDashboard, mods: loadMods, doctor: loadDoctor, loc: loadLoc, extract: loadExtract, help: loadHelp };
+  const loaders = { dashboard: loadDashboard, mods: loadMods, doctor: loadDoctor, loc: loadLoc, extract: loadExtract, map: loadMap, help: loadHelp };
   Promise.resolve(loaders[name]()).catch((e) => toast(e.message, 'error'));
 }
 
@@ -239,6 +242,7 @@ function renderDashboard() {
             <button class="btn" data-goto="doctor" type="button">Run Mod Doctor</button>
             <button class="btn" data-goto="loc" type="button">Fix a translation</button>
             <button class="btn btn-ghost" data-goto="extract" type="button">Extract files</button>
+            <button class="btn btn-ghost" data-goto="map" type="button">Open Map</button>
           </div>
         </div>
       </div>
@@ -717,6 +721,94 @@ async function runExtract(btn) {
   }
 }
 
+/* ------------------------------------------------------------------ map (TK Map) */
+
+async function loadMap() {
+  state.map = await api('/api/map/status');
+  renderMap();
+}
+
+function renderMap() {
+  const m = state.map;
+  if (!m) return;
+  const pill = $('#map-pill');
+  pill.className = `pill ${m.reachable ? 'pill-ok' : 'pill-err'}`;
+  pill.textContent = m.reachable ? 'TK Map online' : 'TK Map offline';
+  const open = $('#map-open-link');
+  if (open) open.href = m.url;
+  const input = $('#map-url');
+  if (input && document.activeElement !== input) input.value = m.url;
+  const launch = $('#map-launch');
+  if (launch) launch.textContent = m.launchCommand;
+
+  const srv = $('#map-server');
+  srv.innerHTML =
+    kvRow('Viewer URL', `<span class="mono">${esc(m.url)}</span>`) +
+    kvRow('Reachable', m.reachable
+      ? `<span class="tag tag-jade">yes</span>${m.httpStatus ? ` <span class="muted">HTTP ${m.httpStatus}</span>` : ''}`
+      : `<span class="tag tag-err">no</span>${m.error ? `<br><span class="muted">${esc(m.error)}</span>` : ''}`) +
+    kvRow('tk-map repo', m.repoExists
+      ? `<span class="tag tag-jade">found</span> <span class="muted">${esc(m.repoDir)}</span>`
+      : `<span class="tag tag-warn">not found</span><br><span class="muted">expected at ${esc(m.repoDir)}</span>`);
+
+  const bun = $('#map-bundle');
+  if (m.bundleExists && m.bundle) {
+    const b = m.bundle;
+    bun.innerHTML =
+      kvRow('Bundle folder', `<span class="muted">${esc(m.bundleDir)}</span>`) +
+      kvRow('Title', esc(b.title || '—')) +
+      kvRow('Built', esc(b.builtAt ? new Date(b.builtAt).toLocaleString() : '—')) +
+      kvRow('Size', fmtBytes(b.sizeBytes)) +
+      kvRow('3D terrain', b.hasTerrain
+        ? `<span class="tag tag-jade">yes</span> <span class="muted">${esc(String(b.terrainMeshes || 0))} meshes · ${Number(b.terrainTriangles || 0).toLocaleString()} tris</span>`
+        : '<span class="tag tag-muted">not included</span>') +
+      kvRow('Illustrated raster', b.hasRaster ? '<span class="tag tag-jade">yes</span>' : '<span class="tag tag-muted">no</span>');
+  } else {
+    bun.innerHTML = kvRow('Bundle folder', `<span class="muted">${esc(m.bundleDir)}</span>`) +
+      `<div class="banner banner-warn" style="margin-top:10px"><strong>No map bundle built yet.</strong> Build one with <code>tk-map</code> (see its README): <code>npm run bundle:3k -- --hex … --out ${esc(m.bundleDir)}</code>.</div>`;
+  }
+
+  const frame = $('#map-frame');
+  const empty = $('#map-frame-empty');
+  if (m.reachable) {
+    if (state.mapFrameUrl !== m.url) { frame.src = m.url; state.mapFrameUrl = m.url; }
+    empty.classList.add('hidden');
+  } else {
+    frame.removeAttribute('src');
+    state.mapFrameUrl = null;
+    empty.classList.remove('hidden');
+    empty.innerHTML = `<div><strong>TK Map is not running at ${esc(m.url)}</strong><br>Start the viewer from the <code>tk-map</code> repo:<br><span class="codeblock" style="display:inline-block;text-align:left;margin-top:10px">${esc(m.launchCommand)}</span><br>then press <strong>Refresh</strong>. (Build a bundle first if the folder shown above is missing.)</div>`;
+  }
+}
+
+async function saveMapUrl(btn) {
+  const url = ($('#map-url').value || '').trim();
+  if (!url) { toast('Enter the TK Map viewer URL.', 'warn'); return; }
+  setBtnBusy(btn, true, 'Checking…');
+  try {
+    state.map = await api('/api/map/url', { url });
+    $('#map-url').blur();
+    renderMap();
+    toast(state.map.reachable ? 'Saved — TK Map is online.' : 'URL saved, but TK Map is not reachable yet.', state.map.reachable ? 'ok' : 'warn');
+  } catch (e) {
+    toast(e.message, 'error', 7000);
+  } finally {
+    setBtnBusy(btn, false);
+  }
+}
+
+async function refreshMap(btn) {
+  setBtnBusy(btn, true, 'Checking…');
+  try {
+    state.map = await api('/api/map/status');
+    renderMap();
+  } catch (e) {
+    toast(e.message, 'error', 7000);
+  } finally {
+    setBtnBusy(btn, false);
+  }
+}
+
 /* ------------------------------------------------------------------ help */
 
 async function loadHelp() {
@@ -815,6 +907,16 @@ function init() {
   // extract
   $('#btn-ex-list').addEventListener('click', (e) => listExtractFiles(e.currentTarget));
   $('#btn-ex-run').addEventListener('click', (e) => runExtract(e.currentTarget));
+
+  // map (TK Map)
+  $('#btn-map-refresh').addEventListener('click', (e) => refreshMap(e.currentTarget));
+  $('#btn-map-save').addEventListener('click', (e) => saveMapUrl(e.currentTarget));
+  $('#btn-map-copy').addEventListener('click', async () => {
+    const cmd = (state.map && state.map.launchCommand) || '';
+    try { await navigator.clipboard.writeText(cmd); toast('Command copied.', 'ok'); }
+    catch { toast('Could not copy — select the command manually.', 'warn'); }
+  });
+  $('#map-url').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveMapUrl($('#btn-map-save')); });
 
   showTab('dashboard');
   pollStatus(false);

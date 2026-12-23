@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json;
 using TkMaster.Models;
 using TkMaster.Services;
 
@@ -95,7 +96,7 @@ async Task<object> BuildStatusAsync()
     var cfg = config.Current;
     return new
     {
-        app = new { name = "TK Master", version = "0.1.0", port },
+        app = new { name = "TK Master", version = "0.1.1", port },
         rpfm = new
         {
             connected = rpfmStatus.Connected, serverReachable = rpfmStatus.ServerReachable, version = rpfmStatus.Version,
@@ -122,7 +123,79 @@ async Task<object> BuildStatusAsync()
             backupsDir = paths.BackupsDir, workDir = paths.WorkDir, logFile = paths.LogFile,
             rpfmServerLog = paths.RpfmServerLog, configFile = paths.ConfigFile, rpfmSettingsFile = env.RpfmFlatpakSettings,
         },
-        defaults = new { patchName = cfg.DefaultPatchName },
+        defaults = new { patchName = cfg.DefaultPatchName, tkMapUrl = cfg.TkMapUrl },
+    };
+}
+
+async Task<object> BuildMapStatusAsync()
+{
+    var cfg = config.Current;
+    var url = string.IsNullOrWhiteSpace(cfg.TkMapUrl) ? "http://127.0.0.1:5173/" : cfg.TkMapUrl.Trim();
+    if (!url.EndsWith('/')) url += "/";
+    var bundleDir = Path.Combine(paths.AppDataRoot, "maps", "3k_dlc07_main_map");
+    var manifestPath = Path.Combine(bundleDir, "manifest.json");
+    var repoDir = Path.Combine(paths.HomeDir, "Projects", "JavaScript", "tk-map");
+    var repoExists = File.Exists(Path.Combine(repoDir, "package.json"));
+
+    object? bundle = null;
+    var bundleExists = File.Exists(manifestPath);
+    if (bundleExists)
+    {
+        string? title = null, builtAt = null;
+        bool hasTerrain = false, hasRaster = false;
+        long terrainMeshes = 0, terrainTriangles = 0;
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(manifestPath));
+            var root = doc.RootElement;
+            if (root.TryGetProperty("title", out var t)) title = t.GetString();
+            if (root.TryGetProperty("builtAt", out var b)) builtAt = b.GetString();
+            if (root.TryGetProperty("terrain", out var tr) && tr.ValueKind == JsonValueKind.Object)
+            {
+                hasTerrain = true;
+                if (tr.TryGetProperty("counts", out var tc))
+                {
+                    if (tc.TryGetProperty("meshes", out var m)) terrainMeshes = m.GetInt64();
+                    if (tc.TryGetProperty("triangles", out var tri)) terrainTriangles = tri.GetInt64();
+                }
+            }
+            if (root.TryGetProperty("raster", out var ra) && ra.ValueKind == JsonValueKind.Object) hasRaster = true;
+        }
+        catch { /* a half-written manifest still counts as a bundle */ }
+        long sizeBytes = 0;
+        try
+        {
+            foreach (var f in Directory.EnumerateFiles(bundleDir, "*", SearchOption.AllDirectories))
+            {
+                try { sizeBytes += new FileInfo(f).Length; } catch { }
+            }
+        }
+        catch { }
+        bundle = new { title, builtAt, hasTerrain, hasRaster, terrainMeshes, terrainTriangles, sizeBytes };
+    }
+
+    var reachable = false;
+    int? httpStatus = null;
+    string? error = null;
+    try
+    {
+        using var http = new HttpClient { Timeout = TimeSpan.FromMilliseconds(1500) };
+        using var resp = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+        httpStatus = (int)resp.StatusCode;
+        reachable = resp.IsSuccessStatusCode;
+    }
+    catch (Exception ex)
+    {
+        error = ex.GetBaseException().Message;
+    }
+
+    var launchCommand = $"cd \"{repoDir}\" && npm run dev";
+    return new
+    {
+        url, reachable, httpStatus, error,
+        bundleDir, bundleExists, bundle,
+        repoDir, repoExists, launchCommand,
+        viewerUrl = url,
     };
 }
 
@@ -141,6 +214,19 @@ app.MapPost("/api/rpfm/cache", () => Handle(async () =>
     await rpfm.CallJobAsync("dependencies.generate_cache", new { }, TimeSpan.FromMinutes(20));
     var status = await rpfm.RefreshStatusAsync();
     return new { ok = true, rpfm = status };
+}));
+
+app.MapGet("/api/map/status", () => Handle(async () => await BuildMapStatusAsync()));
+
+app.MapPost("/api/map/url", (MapUrlRequest req) => Handle(async () =>
+{
+    var raw = (req.Url ?? "").Trim();
+    if (!Uri.TryCreate(raw, UriKind.Absolute, out var uri) || (uri.Scheme != "http" && uri.Scheme != "https"))
+        throw new ArgumentException("Viewer URL must be an absolute http(s) URL, e.g. http://127.0.0.1:5173/");
+    var normalized = uri.ToString();
+    if (!normalized.EndsWith('/')) normalized += "/";
+    config.Update(c => c.TkMapUrl = normalized);
+    return await BuildMapStatusAsync();
 }));
 
 app.MapGet("/api/mods", () => Handle(() =>
