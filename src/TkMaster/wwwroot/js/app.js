@@ -762,6 +762,12 @@ function renderMap() {
       kvRow('3D terrain', b.hasTerrain
         ? `<span class="tag tag-jade">yes</span> <span class="muted">${esc(String(b.terrainMeshes || 0))} meshes · ${Number(b.terrainTriangles || 0).toLocaleString()} tris</span>`
         : '<span class="tag tag-muted">not included</span>') +
+      kvRow('Terrain textures', b.hasTextures
+        ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.textureLayers || 0)} base-colour layers</span>`
+        : '<span class="tag tag-muted">not included</span>') +
+      kvRow('Vegetation', b.hasVegetation
+        ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.vegetationInstances || 0).toLocaleString()} instances · ${Number(b.vegetationTypes || 0)} types · ${Number(b.vegetationTriangles || 0).toLocaleString()} tris</span>`
+        : '<span class="tag tag-muted">not included</span>') +
       kvRow('Illustrated raster', b.hasRaster ? '<span class="tag tag-jade">yes</span>' : '<span class="tag tag-muted">no</span>');
   } else {
     bun.innerHTML = kvRow('Bundle folder', `<span class="muted">${esc(m.bundleDir)}</span>`) +

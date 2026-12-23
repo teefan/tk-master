@@ -96,7 +96,7 @@ async Task<object> BuildStatusAsync()
     var cfg = config.Current;
     return new
     {
-        app = new { name = "TK Master", version = "0.1.1", port },
+        app = new { name = "TK Master", version = "0.1.2", port },
         rpfm = new
         {
             connected = rpfmStatus.Connected, serverReachable = rpfmStatus.ServerReachable, version = rpfmStatus.Version,
@@ -142,8 +142,9 @@ async Task<object> BuildMapStatusAsync()
     if (bundleExists)
     {
         string? title = null, builtAt = null;
-        bool hasTerrain = false, hasRaster = false;
-        long terrainMeshes = 0, terrainTriangles = 0;
+        bool hasTerrain = false, hasRaster = false, hasTextures = false, hasVegetation = false;
+        long terrainMeshes = 0, terrainTriangles = 0, textureLayers = 0;
+        long vegetationInstances = 0, vegetationTypes = 0, vegetationTriangles = 0;
         try
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(manifestPath));
@@ -158,8 +159,23 @@ async Task<object> BuildMapStatusAsync()
                     if (tc.TryGetProperty("meshes", out var m)) terrainMeshes = m.GetInt64();
                     if (tc.TryGetProperty("triangles", out var tri)) terrainTriangles = tri.GetInt64();
                 }
+                if (tr.TryGetProperty("textures", out var tx) && tx.ValueKind == JsonValueKind.Object)
+                {
+                    hasTextures = true;
+                    if (tx.TryGetProperty("counts", out var txc) && txc.TryGetProperty("layers", out var tl)) textureLayers = tl.GetInt64();
+                }
             }
             if (root.TryGetProperty("raster", out var ra) && ra.ValueKind == JsonValueKind.Object) hasRaster = true;
+            if (root.TryGetProperty("vegetation", out var vg) && vg.ValueKind == JsonValueKind.Object)
+            {
+                hasVegetation = true;
+                if (vg.TryGetProperty("counts", out var vc))
+                {
+                    if (vc.TryGetProperty("instances", out var vi)) vegetationInstances = vi.GetInt64();
+                    if (vc.TryGetProperty("types", out var vt)) vegetationTypes = vt.GetInt64();
+                    if (vc.TryGetProperty("triangles", out var vtri)) vegetationTriangles = vtri.GetInt64();
+                }
+            }
         }
         catch { /* a half-written manifest still counts as a bundle */ }
         long sizeBytes = 0;
@@ -171,7 +187,7 @@ async Task<object> BuildMapStatusAsync()
             }
         }
         catch { }
-        bundle = new { title, builtAt, hasTerrain, hasRaster, terrainMeshes, terrainTriangles, sizeBytes };
+        bundle = new { title, builtAt, hasTerrain, hasRaster, hasTextures, textureLayers, hasVegetation, vegetationInstances, vegetationTypes, vegetationTriangles, terrainMeshes, terrainTriangles, sizeBytes };
     }
 
     var reachable = false;

@@ -60,7 +60,7 @@ TK Master wraps the things modders actually do into one local web app — no ter
 
 ### Map — TK Map integration
 - Embeds [TK Map](https://github.com/teefan/tk-map) (a separate Vite + three.js app, `teefan/tk-map`) in a tab and links out to it in a new browser tab.
-- Shows live checks on the viewer server (reachable? HTTP status), the `tk-map` repo on disk, and the map bundle in `~/.local/share/tk-master/maps/3k_dlc07_main_map` (title, build date, size, whether the 3D terrain and illustrated raster are included).
+- Shows live checks on the viewer server (reachable? HTTP status), the `tk-map` repo on disk, and the map bundle in `~/.local/share/tk-master/maps/3k_dlc07_main_map` (title, build date, size, 3D terrain meshes/tris, terrain texture layers, vegetation scatter instances/types/tris, illustrated raster).
 - Configurable viewer URL (`tkMapUrl`, default `http://127.0.0.1:5173/`); start the viewer with `cd ~/Projects/JavaScript/tk-map && npm run dev` (one-click copy in the tab). When the server is offline the tab shows the command and bundle status instead of a broken frame.
 
 ![Map — TK Map](docs/screenshots/map.png)
@@ -224,7 +224,7 @@ Manjaro Linux · i9-9900KF · 32 GB RAM · RTX 2080 Ti · RPFM 5.3.4 Flatpak · 
 - Diagnostics on a 162 MB overhaul pack: 777 findings in 0.57 s.
 - Translation fix on a 112 109-row loc file: patch pack saved in ~0.3 s; re-open shows the edited row; two successive fixes accumulate in the same patch.
 - UI driven end-to-end with headless Chrome (all tabs, load-order add/save/remove, Doctor run, Translation Fixer modal → save, Extract listing) with zero console errors.
-- Map tab (v0.1.1): TK Map embedded live inside the iframe (hex → Terrain 3D switch works inside the frame); `/api/map/status` reports the server online, the bundle (89.6 MB, 3D terrain: 319 meshes · 6,060,175 tris, illustrated raster) and repo detection; offline URL state and URL restore verified via UI.
+- Map tab (v0.1.2): TK Map embedded live inside the iframe (hex board, textured Terrain 3D and vegetation scatter all work inside the frame); `/api/map/status` reports the server online, the bundle (134 MB, 3D terrain: 319 meshes · 6,060,175 tris, 32 terrain texture layers, 112,319 vegetation instances · 51 types · 14.69M tris, illustrated raster) and repo detection; offline URL state and URL restore verified via UI.
 
 ## Limitations & roadmap
 
