@@ -786,6 +786,9 @@ function renderMap() {
       kvRow('Vegetation', b.hasVegetation
         ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.vegetationInstances || 0).toLocaleString()} instances · ${Number(b.vegetationTypes || 0)} types · ${Number(b.vegetationTriangles || 0).toLocaleString()} tris${Number(b.seasonalTreeAtlases || 0) ? ` · ${Number(b.seasonalTreeAtlases)} seasonal atlases` : ''}</span>`
         : '<span class="tag tag-muted">not included</span>') +
+      kvRow('3D settlements', b.hasSettlement3d
+        ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.settlementSites || 0)} settlements · ${Number(b.settlementInstances || 0).toLocaleString()} instances · ${Number(b.settlementModels || 0)} models / ${Number(b.settlementParts || 0)} parts · ${Number(b.settlementTriangles || 0).toLocaleString()} tris</span>`
+        : '<span class="tag tag-muted">not included</span>') +
       kvRow('Illustrated raster', b.hasRaster ? '<span class="tag tag-jade">yes</span>' : '<span class="tag tag-muted">no</span>');
   } else {
     bun.innerHTML = kvRow('Bundle folder', `<span class="muted">${esc(m.bundleDir)}</span>`) +

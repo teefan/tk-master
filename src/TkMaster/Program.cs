@@ -96,7 +96,7 @@ async Task<object> BuildStatusAsync()
     var cfg = config.Current;
     return new
     {
-        app = new { name = "TK Master", version = "0.1.4", port },
+        app = new { name = "TK Master", version = "0.1.5", port },
         rpfm = new
         {
             connected = rpfmStatus.Connected, serverReachable = rpfmStatus.ServerReachable, version = rpfmStatus.Version,
@@ -149,6 +149,8 @@ async Task<object> BuildMapStatusAsync()
         long vegetationInstances = 0, vegetationTypes = 0, vegetationTriangles = 0;
         bool hasStartpos = false;
         long factionCount = 0, characterCount = 0, ownedRegions = 0, buildingCount = 0, traitCount = 0;
+        bool hasSettlement3d = false;
+        long settlementModels = 0, settlementParts = 0, settlementInstances = 0, settlementTriangles = 0, settlementSites = 0;
         try
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(manifestPath));
@@ -204,6 +206,18 @@ async Task<object> BuildMapStatusAsync()
                 if (vg.TryGetProperty("seasonTextures", out var st) && st.ValueKind == JsonValueKind.Object)
                     seasonalTreeAtlases = st.EnumerateObject().Count();
             }
+            if (root.TryGetProperty("settlements3d", out var s3d) && s3d.ValueKind == JsonValueKind.Object)
+            {
+                hasSettlement3d = true;
+                if (s3d.TryGetProperty("counts", out var s3c) && s3c.ValueKind == JsonValueKind.Object)
+                {
+                    if (s3c.TryGetProperty("models", out var sm)) settlementModels = sm.GetInt64();
+                    if (s3c.TryGetProperty("parts", out var sp)) settlementParts = sp.GetInt64();
+                    if (s3c.TryGetProperty("instances", out var si)) settlementInstances = si.GetInt64();
+                    if (s3c.TryGetProperty("triangles", out var stri)) settlementTriangles = stri.GetInt64();
+                    if (s3c.TryGetProperty("settlements", out var ss)) settlementSites = ss.GetInt64();
+                }
+            }
         }
         catch { /* a half-written manifest still counts as a bundle */ }
         long sizeBytes = 0;
@@ -237,7 +251,7 @@ async Task<object> BuildMapStatusAsync()
             }
             catch { /* region enrichment is optional for the card */ }
         }
-        bundle = new { title, builtAt, hasTerrain, hasRaster, hasTextures, textureLayers, hasMaterial, materialLayers, hasSnow, snowSeasons, hasDetail, detailSize, hasVegetation, vegetationInstances, vegetationTypes, vegetationTriangles, seasonalTreeAtlases, hasStartpos, factionCount, characterCount, ownedRegions, buildingCount, traitCount, terrainMeshes, terrainTriangles, sizeBytes };
+        bundle = new { title, builtAt, hasTerrain, hasRaster, hasTextures, textureLayers, hasMaterial, materialLayers, hasSnow, snowSeasons, hasDetail, detailSize, hasVegetation, vegetationInstances, vegetationTypes, vegetationTriangles, seasonalTreeAtlases, hasSettlement3d, settlementModels, settlementParts, settlementInstances, settlementTriangles, settlementSites, hasStartpos, factionCount, characterCount, ownedRegions, buildingCount, traitCount, terrainMeshes, terrainTriangles, sizeBytes };
     }
 
     var reachable = false;
