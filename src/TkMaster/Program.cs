@@ -96,7 +96,7 @@ async Task<object> BuildStatusAsync()
     var cfg = config.Current;
     return new
     {
-        app = new { name = "TK Master", version = "0.1.5", port },
+        app = new { name = "TK Master", version = "0.1.6", port },
         rpfm = new
         {
             connected = rpfmStatus.Connected, serverReachable = rpfmStatus.ServerReachable, version = rpfmStatus.Version,
@@ -151,6 +151,7 @@ async Task<object> BuildMapStatusAsync()
         long factionCount = 0, characterCount = 0, ownedRegions = 0, buildingCount = 0, traitCount = 0;
         bool hasSettlement3d = false;
         long settlementModels = 0, settlementParts = 0, settlementInstances = 0, settlementTriangles = 0, settlementSites = 0;
+        long settlementSlotBuildings = 0, settlementSlotInstances = 0, settlementSlotTriangles = 0, settlementSlotBuildingsSkipped = 0;
         try
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(manifestPath));
@@ -216,6 +217,10 @@ async Task<object> BuildMapStatusAsync()
                     if (s3c.TryGetProperty("instances", out var si)) settlementInstances = si.GetInt64();
                     if (s3c.TryGetProperty("triangles", out var stri)) settlementTriangles = stri.GetInt64();
                     if (s3c.TryGetProperty("settlements", out var ss)) settlementSites = ss.GetInt64();
+                    if (s3c.TryGetProperty("slotBuildings", out var sb)) settlementSlotBuildings = sb.GetInt64();
+                    if (s3c.TryGetProperty("slotInstances", out var sbi)) settlementSlotInstances = sbi.GetInt64();
+                    if (s3c.TryGetProperty("slotTriangles", out var sbt)) settlementSlotTriangles = sbt.GetInt64();
+                    if (s3c.TryGetProperty("slotBuildingsSkipped", out var sbs)) settlementSlotBuildingsSkipped = sbs.GetInt64();
                 }
             }
         }
@@ -251,7 +256,7 @@ async Task<object> BuildMapStatusAsync()
             }
             catch { /* region enrichment is optional for the card */ }
         }
-        bundle = new { title, builtAt, hasTerrain, hasRaster, hasTextures, textureLayers, hasMaterial, materialLayers, hasSnow, snowSeasons, hasDetail, detailSize, hasVegetation, vegetationInstances, vegetationTypes, vegetationTriangles, seasonalTreeAtlases, hasSettlement3d, settlementModels, settlementParts, settlementInstances, settlementTriangles, settlementSites, hasStartpos, factionCount, characterCount, ownedRegions, buildingCount, traitCount, terrainMeshes, terrainTriangles, sizeBytes };
+        bundle = new { title, builtAt, hasTerrain, hasRaster, hasTextures, textureLayers, hasMaterial, materialLayers, hasSnow, snowSeasons, hasDetail, detailSize, hasVegetation, vegetationInstances, vegetationTypes, vegetationTriangles, seasonalTreeAtlases, hasSettlement3d, settlementModels, settlementParts, settlementInstances, settlementTriangles, settlementSites, settlementSlotBuildings, settlementSlotInstances, settlementSlotTriangles, settlementSlotBuildingsSkipped, hasStartpos, factionCount, characterCount, ownedRegions, buildingCount, traitCount, terrainMeshes, terrainTriangles, sizeBytes };
     }
 
     var reachable = false;
