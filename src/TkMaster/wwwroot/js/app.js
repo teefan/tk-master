@@ -765,8 +765,17 @@ function renderMap() {
       kvRow('Terrain textures', b.hasTextures
         ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.textureLayers || 0)} base-colour layers</span>`
         : '<span class="tag tag-muted">not included</span>') +
+      kvRow('Material maps', b.hasMaterial
+        ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.materialLayers || 0)} layers · normal + roughness + occlusion</span>`
+        : '<span class="tag tag-muted">not included</span>') +
+      kvRow('Seasonal snow', b.hasSnow
+        ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.snowSeasons || 0)} season masks + snow albedo</span>`
+        : '<span class="tag tag-muted">not included</span>') +
+      kvRow('Detail tile', b.hasDetail
+        ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.detailSize || 0)}px macro overlay</span>`
+        : '<span class="tag tag-muted">not included</span>') +
       kvRow('Vegetation', b.hasVegetation
-        ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.vegetationInstances || 0).toLocaleString()} instances · ${Number(b.vegetationTypes || 0)} types · ${Number(b.vegetationTriangles || 0).toLocaleString()} tris</span>`
+        ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.vegetationInstances || 0).toLocaleString()} instances · ${Number(b.vegetationTypes || 0)} types · ${Number(b.vegetationTriangles || 0).toLocaleString()} tris${Number(b.seasonalTreeAtlases || 0) ? ` · ${Number(b.seasonalTreeAtlases)} seasonal atlases` : ''}</span>`
         : '<span class="tag tag-muted">not included</span>') +
       kvRow('Illustrated raster', b.hasRaster ? '<span class="tag tag-jade">yes</span>' : '<span class="tag tag-muted">no</span>');
   } else {

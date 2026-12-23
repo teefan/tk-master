@@ -96,7 +96,7 @@ async Task<object> BuildStatusAsync()
     var cfg = config.Current;
     return new
     {
-        app = new { name = "TK Master", version = "0.1.2", port },
+        app = new { name = "TK Master", version = "0.1.3", port },
         rpfm = new
         {
             connected = rpfmStatus.Connected, serverReachable = rpfmStatus.ServerReachable, version = rpfmStatus.Version,
@@ -143,7 +143,9 @@ async Task<object> BuildMapStatusAsync()
     {
         string? title = null, builtAt = null;
         bool hasTerrain = false, hasRaster = false, hasTextures = false, hasVegetation = false;
+        bool hasMaterial = false, hasSnow = false, hasDetail = false;
         long terrainMeshes = 0, terrainTriangles = 0, textureLayers = 0;
+        long materialLayers = 0, snowSeasons = 0, detailSize = 0, seasonalTreeAtlases = 0;
         long vegetationInstances = 0, vegetationTypes = 0, vegetationTriangles = 0;
         try
         {
@@ -163,6 +165,21 @@ async Task<object> BuildMapStatusAsync()
                 {
                     hasTextures = true;
                     if (tx.TryGetProperty("counts", out var txc) && txc.TryGetProperty("layers", out var tl)) textureLayers = tl.GetInt64();
+                    if (tx.TryGetProperty("material", out var mat) && mat.ValueKind == JsonValueKind.Object)
+                    {
+                        hasMaterial = true;
+                        if (mat.TryGetProperty("counts", out var mc) && mc.TryGetProperty("layers", out var ml)) materialLayers = ml.GetInt64();
+                    }
+                    if (tx.TryGetProperty("snow", out var snow) && snow.ValueKind == JsonValueKind.Object)
+                    {
+                        hasSnow = true;
+                        if (snow.TryGetProperty("counts", out var sc) && sc.TryGetProperty("seasons", out var ss)) snowSeasons = ss.GetInt64();
+                    }
+                    if (tx.TryGetProperty("detail", out var detail) && detail.ValueKind == JsonValueKind.Object)
+                    {
+                        hasDetail = true;
+                        if (detail.TryGetProperty("size", out var ds)) detailSize = ds.GetInt64();
+                    }
                 }
             }
             if (root.TryGetProperty("raster", out var ra) && ra.ValueKind == JsonValueKind.Object) hasRaster = true;
@@ -175,6 +192,8 @@ async Task<object> BuildMapStatusAsync()
                     if (vc.TryGetProperty("types", out var vt)) vegetationTypes = vt.GetInt64();
                     if (vc.TryGetProperty("triangles", out var vtri)) vegetationTriangles = vtri.GetInt64();
                 }
+                if (vg.TryGetProperty("seasonTextures", out var st) && st.ValueKind == JsonValueKind.Object)
+                    seasonalTreeAtlases = st.EnumerateObject().Count();
             }
         }
         catch { /* a half-written manifest still counts as a bundle */ }
@@ -187,7 +206,7 @@ async Task<object> BuildMapStatusAsync()
             }
         }
         catch { }
-        bundle = new { title, builtAt, hasTerrain, hasRaster, hasTextures, textureLayers, hasVegetation, vegetationInstances, vegetationTypes, vegetationTriangles, terrainMeshes, terrainTriangles, sizeBytes };
+        bundle = new { title, builtAt, hasTerrain, hasRaster, hasTextures, textureLayers, hasMaterial, materialLayers, hasSnow, snowSeasons, hasDetail, detailSize, hasVegetation, vegetationInstances, vegetationTypes, vegetationTriangles, seasonalTreeAtlases, terrainMeshes, terrainTriangles, sizeBytes };
     }
 
     var reachable = false;
