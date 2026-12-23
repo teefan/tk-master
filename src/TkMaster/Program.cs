@@ -96,7 +96,7 @@ async Task<object> BuildStatusAsync()
     var cfg = config.Current;
     return new
     {
-        app = new { name = "TK Master", version = "0.1.3", port },
+        app = new { name = "TK Master", version = "0.1.4", port },
         rpfm = new
         {
             connected = rpfmStatus.Connected, serverReachable = rpfmStatus.ServerReachable, version = rpfmStatus.Version,
@@ -147,6 +147,8 @@ async Task<object> BuildMapStatusAsync()
         long terrainMeshes = 0, terrainTriangles = 0, textureLayers = 0;
         long materialLayers = 0, snowSeasons = 0, detailSize = 0, seasonalTreeAtlases = 0;
         long vegetationInstances = 0, vegetationTypes = 0, vegetationTriangles = 0;
+        bool hasStartpos = false;
+        long factionCount = 0, characterCount = 0, ownedRegions = 0, buildingCount = 0, traitCount = 0;
         try
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(manifestPath));
@@ -182,6 +184,13 @@ async Task<object> BuildMapStatusAsync()
                     }
                 }
             }
+            if (root.TryGetProperty("counts", out var cnt) && cnt.ValueKind == JsonValueKind.Object)
+            {
+                if (cnt.TryGetProperty("factions", out var fc)) factionCount = fc.GetInt64();
+                if (cnt.TryGetProperty("characters", out var cc)) characterCount = cc.GetInt64();
+            }
+            if (root.TryGetProperty("files", out var fl) && fl.ValueKind == JsonValueKind.Object
+                && fl.TryGetProperty("factions", out _) && fl.TryGetProperty("characters", out _)) hasStartpos = true;
             if (root.TryGetProperty("raster", out var ra) && ra.ValueKind == JsonValueKind.Object) hasRaster = true;
             if (root.TryGetProperty("vegetation", out var vg) && vg.ValueKind == JsonValueKind.Object)
             {
@@ -206,7 +215,29 @@ async Task<object> BuildMapStatusAsync()
             }
         }
         catch { }
-        bundle = new { title, builtAt, hasTerrain, hasRaster, hasTextures, textureLayers, hasMaterial, materialLayers, hasSnow, snowSeasons, hasDetail, detailSize, hasVegetation, vegetationInstances, vegetationTypes, vegetationTriangles, seasonalTreeAtlases, terrainMeshes, terrainTriangles, sizeBytes };
+        if (hasStartpos)
+        {
+            try
+            {
+                var regionsPath = Path.Combine(bundleDir, "regions.json");
+                if (File.Exists(regionsPath))
+                {
+                    using var rdoc = JsonDocument.Parse(File.ReadAllText(regionsPath));
+                    if (rdoc.RootElement.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var reg in rdoc.RootElement.EnumerateArray())
+                        {
+                            if (reg.ValueKind != JsonValueKind.Object) continue;
+                            if (reg.TryGetProperty("factionId", out var fid) && fid.ValueKind == JsonValueKind.Number) ownedRegions++;
+                            if (reg.TryGetProperty("buildings", out var bld) && bld.ValueKind == JsonValueKind.Array) buildingCount += bld.GetArrayLength();
+                            if (reg.TryGetProperty("traits", out var tr) && tr.ValueKind == JsonValueKind.Array) traitCount += tr.GetArrayLength();
+                        }
+                    }
+                }
+            }
+            catch { /* region enrichment is optional for the card */ }
+        }
+        bundle = new { title, builtAt, hasTerrain, hasRaster, hasTextures, textureLayers, hasMaterial, materialLayers, hasSnow, snowSeasons, hasDetail, detailSize, hasVegetation, vegetationInstances, vegetationTypes, vegetationTriangles, seasonalTreeAtlases, hasStartpos, factionCount, characterCount, ownedRegions, buildingCount, traitCount, terrainMeshes, terrainTriangles, sizeBytes };
     }
 
     var reachable = false;

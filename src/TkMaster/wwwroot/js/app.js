@@ -774,6 +774,15 @@ function renderMap() {
       kvRow('Detail tile', b.hasDetail
         ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.detailSize || 0)}px macro overlay</span>`
         : '<span class="tag tag-muted">not included</span>') +
+      kvRow('Starting factions', b.hasStartpos
+        ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.factionCount || 0)} factions · ${Number(b.ownedRegions || 0)} regions owned</span>`
+        : '<span class="tag tag-muted">not included</span>') +
+      kvRow('Historical characters', b.hasStartpos
+        ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.characterCount || 0)} on map</span>`
+        : '<span class="tag tag-muted">not included</span>') +
+      kvRow('Region details', b.hasStartpos
+        ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.buildingCount || 0)} buildings · ${Number(b.traitCount || 0)} traits</span>`
+        : '<span class="tag tag-muted">not included</span>') +
       kvRow('Vegetation', b.hasVegetation
         ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.vegetationInstances || 0).toLocaleString()} instances · ${Number(b.vegetationTypes || 0)} types · ${Number(b.vegetationTriangles || 0).toLocaleString()} tris${Number(b.seasonalTreeAtlases || 0) ? ` · ${Number(b.seasonalTreeAtlases)} seasonal atlases` : ''}</span>`
         : '<span class="tag tag-muted">not included</span>') +

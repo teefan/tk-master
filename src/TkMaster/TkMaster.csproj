@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>TkMaster</RootNamespace>
     <AssemblyName>tk-master</AssemblyName>
-    <Version>0.1.3</Version>
+    <Version>0.1.4</Version>
     <Description>TK Master — mod workbench for Total War: THREE KINGDOMS (Feral Linux port first).</Description>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
