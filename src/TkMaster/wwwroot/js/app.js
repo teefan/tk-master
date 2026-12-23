@@ -792,6 +792,9 @@ function renderMap() {
       kvRow('District buildings', Number(b.settlementSlotBuildings || 0) > 0
         ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.settlementSlotBuildings || 0)} placed at slot anchors · ${Number(b.settlementSlotInstances || 0).toLocaleString()} instances · ${Number(b.settlementSlotTriangles || 0).toLocaleString()} tris${Number(b.settlementSlotBuildingsSkipped || 0) ? ` · ${Number(b.settlementSlotBuildingsSkipped)} skipped` : ''}</span>`
         : '<span class="tag tag-muted">not included</span>') +
+      kvRow('Empty-slot filler props', Number(b.settlementFillerSlots || 0) > 0
+        ? `<span class="tag tag-jade">yes</span> <span class="muted">${Number(b.settlementFillerSlots || 0)} filled anchors · ${Number(b.settlementFillerInstances || 0).toLocaleString()} instances · ${Number(b.settlementFillerTriangles || 0).toLocaleString()} tris${Number(b.settlementFillerSlotsSkipped || 0) ? ` · ${Number(b.settlementFillerSlotsSkipped)} skipped` : ''}</span>`
+        : '<span class="tag tag-muted">not included</span>') +
       kvRow('Illustrated raster', b.hasRaster ? '<span class="tag tag-jade">yes</span>' : '<span class="tag tag-muted">no</span>');
   } else {
     bun.innerHTML = kvRow('Bundle folder', `<span class="muted">${esc(m.bundleDir)}</span>`) +
